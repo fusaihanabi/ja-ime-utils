@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IME 対応の郵便番号欄</title>
+  <script type="module" src="./vanilla.js"></script>
+</head>
+<body>
+  <h1>郵便番号検索</h1>
+  <form id="postal-form">
+    <label for="postal">郵便番号</label>
+    <input id="postal" name="postal" type="text" inputmode="numeric" autocomplete="postal-code" required>
+    <button type="submit">検索</button>
+  </form>
+  <p><output id="result">入力待ち</output></p>
+</body>
+</html>

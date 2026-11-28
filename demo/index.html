@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="日本語 IME の変換確定とフォーム送信を扱う TypeScript ライブラリ。ブラウザーでイベントの順序を試せます。">
+  <title>ja-ime-utils｜日本語 IME の入力と送信</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./demo.js"></script>
+</head>
+<body id="top">
+  <nav class="site-nav" aria-label="ページ内ナビゲーション">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">ja-ime-utils</a>
+      <ul class="nav-links">
+        <li><a href="#demo">デモ</a></li>
+        <li><a href="#install">導入</a></li>
+        <li><a href="#api">API</a></li>
+        <li><a href="#cdn">CDN</a></li>
+        <li><a href="#related">関連ライブラリ</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <h1>変換の Enter と、<br>送信の Enter を分ける</h1>
+        <p>日本語 IME の変換状態を見て、送信・正規化・検証のタイミングを制御する、依存ゼロの TypeScript ライブラリです。</p>
+        <div class="hero-actions">
+          <a class="action primary" href="#demo">デモを試す</a>
+          <a class="action" href="#install">導入方法を見る</a>
+        </div>
+      </div>
+      <pre class="code-block" tabindex="0" aria-label="チャット欄で Enter 送信を制御するコード例"><code><span class="code-keyword">import</span> { attachImeController } <span class="code-keyword">from</span> <span class="code-string">'ja-ime-utils'</span>
+
+<span class="code-keyword">const</span> field = document.querySelector(<span class="code-string">'textarea'</span>)
+attachImeController(field, {
+  onEnter(event) {
+    event.preventDefault()
+    field.form?.requestSubmit()
+  },
+})</code></pre>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-section" id="demo" aria-labelledby="demo-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="demo-heading">ライブデモ</h2>
+          <p>日本語 IME で入力し、変換を確定する Enter と次の Enter で、送信結果とイベントの順序を見比べてください。</p>
+        </div>
+        <div class="workspace">
+          <div class="forms">
+            <section class="panel" aria-labelledby="chat-heading">
+              <div class="heading">
+                <h3 id="chat-heading">チャット</h3>
+                <span class="state" id="chat-state">通常入力</span>
+              </div>
+              <form id="chat-form">
+                <label for="chat">メッセージ</label>
+                <textarea id="chat" name="message" required rows="4" aria-describedby="chat-hint" placeholder="例　こんにちは"></textarea>
+                <div class="actions">
+                  <p id="chat-hint">Enter で送信、Shift + Enter で改行</p>
+                  <button type="submit">送信</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="search-heading">
+              <div class="heading">
+                <h3 id="search-heading">郵便番号検索</h3>
+                <span class="state" id="search-state">通常入力</span>
+              </div>
+              <form id="search-form">
+                <label for="search">郵便番号</label>
+                <input id="search" name="postal-code" type="search" required enterkeyhint="search" aria-describedby="search-hint" placeholder="例　１００－０００１">
+                <div class="actions">
+                  <p id="search-hint">単一行のフォームで暗黙送信を確認</p>
+                  <button type="submit">検索</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel preview" aria-labelledby="result-heading">
+              <h3 id="result-heading">入力処理の結果</h3>
+              <dl>
+                <div><dt>処理回数</dt><dd id="stable-count">0</dd></div>
+                <div><dt>正規化後</dt><dd id="normalized" dir="auto">—</dd></div>
+                <div><dt>入力検証</dt><dd id="validation">入力待ち</dd></div>
+              </dl>
+              <p id="submit-status" role="status">送信待ち</p>
+            </section>
+          </div>
+
+          <section class="panel trace" aria-labelledby="trace-heading">
+            <div class="heading">
+              <h3 id="trace-heading">イベントタイムライン</h3>
+              <button class="secondary" type="button" id="clear">履歴を消去</button>
+            </div>
+            <label class="toggle"><input type="checkbox" id="legacy" checked> 旧 WebKit の Enter 判定を使う</label>
+            <p id="trace-description">新しいイベントを上に表示します。入力内容はこのページ内で処理します。</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="イベント一覧">
+              <table aria-describedby="trace-description">
+                <thead><tr><th scope="col">経過 ms</th><th scope="col">イベント</th><th scope="col">入力欄</th><th scope="col">状態・結果</th></tr></thead>
+                <tbody id="events"></tbody>
+              </table>
+              <p id="empty">入力欄で文字を入力すると、ここにイベントが表示されます。</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section tinted" id="install" aria-labelledby="install-heading">
+      <div class="container docs-grid">
+        <div class="section-head">
+          <h2 id="install-heading">導入</h2>
+          <p>公開前はリポジトリで <code>npm pack</code> を実行し、生成した tarball をアプリにインストールできます。</p>
+        </div>
+        <div class="code-stack">
+          <h3>ローカルの tarball から</h3>
+          <pre class="code-block" tabindex="0" aria-label="tarball をインストールするコマンド"><code>npm install ./ja-ime-utils-0.1.0.tgz</code></pre>
+          <h3>npm 公開後</h3>
+          <pre class="code-block" tabindex="0" aria-label="npm 公開後のインストールコマンド"><code>npm install ja-ime-utils</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" id="api" aria-labelledby="api-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="api-heading">API</h2>
+          <p>入力欄に接続する DOM アダプターと、DOM 型に依存しない状態管理コアを使えます。</p>
+        </div>
+        <dl class="api-list">
+          <div><dt><code>attachImeController(field, options?)</code></dt><dd>入力欄の変換状態を追跡します。欄を破棄するときは <code>destroy()</code> で解除します。</dd></div>
+          <div><dt><code>createImeController(options?)</code></dt><dd>イベントを受け取る状態管理コアです。DOM 型が不要な場合は <code>ja-ime-utils/core</code> から読み込めます。</dd></div>
+          <div><dt><code>isImeComposing(event?, state?)</code></dt><dd>イベントと要素ごとの状態から合成中かどうかを判定します。</dd></div>
+          <div><dt><code>shouldHandleEnter(event, state?, options?)</code></dt><dd>IME・修飾キー・リピートを考慮し、ショートカットとして Enter を扱うかを判定します。</dd></div>
+          <div><dt><code>shouldSubmit(event, state?, options?)</code></dt><dd>フォームの <code>submit</code> リスナーで送信可否を判定します。</dd></div>
+          <div><dt><code>onStableInput</code></dt><dd>通常入力や変換後の安定値を通知するオプションです。正規化・検証・マスクを適用するタイミングに使えます。</dd></div>
+        </dl>
+        <p class="section-link"><a href="./api.md">API ドキュメント（Markdown）</a></p>
+      </div>
+    </section>
+
+    <section class="page-section tinted" id="cdn" aria-labelledby="cdn-heading">
+      <div class="container docs-grid">
+        <div class="section-head">
+          <h2 id="cdn-heading">CDN</h2>
+          <p>npm 公開後はバージョンを指定し、<code>&lt;script type="module"&gt;</code> から CDN の ESM を読み込めます。</p>
+          <p>公開前は <code>npm run build</code> で生成した <code>dist/</code> を静的サーバーに配置し、<code>./dist/index.js</code> を読み込めます。</p>
+        </div>
+        <div class="code-stack">
+          <h3>jsDelivr</h3>
+          <pre class="code-block" tabindex="0" aria-label="npm 公開後の jsDelivr の使用例"><code>&lt;script type="module"&gt;
+  import { attachImeController } from
+    'https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.0/dist/index.js'
+&lt;/script&gt;</code></pre>
+          <h3>UNPKG</h3>
+          <pre class="code-block" tabindex="0" aria-label="npm 公開後の UNPKG の URL"><code>https://unpkg.com/ja-ime-utils@0.1.0/dist/index.js</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" id="related" aria-labelledby="related-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="related-heading">関連ライブラリ</h2>
+          <p>確定した入力の正規化や検証、日本語 UI の機能に使える Fusai Hanabi OSS のライブラリです。</p>
+        </div>
+        <ul class="related-grid">
+          <li class="panel related-card">
+            <h3>normalize-ja-input</h3>
+            <p>全角・半角、空白、ハイフンなどの表記ゆれを正規化します。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/normalize-ja-input" aria-label="normalize-ja-input の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/normalize-ja-input/" aria-label="normalize-ja-input のライブデモ">ライブデモ</a></div>
+          </li>
+          <li class="panel related-card">
+            <h3>ja-form-validators</h3>
+            <p>郵便番号、電話番号、フリガナなどの入力を検証します。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/ja-form-validators" aria-label="ja-form-validators の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/ja-form-validators/" aria-label="ja-form-validators のライブデモ">ライブデモ</a></div>
+          </li>
+          <li class="panel related-card">
+            <h3>tiny-ja-date</h3>
+            <p>日付や相対日付を日本語で表示し、営業日を計算します。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/tiny-ja-date" aria-label="tiny-ja-date の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/tiny-ja-date/" aria-label="tiny-ja-date のライブデモ">ライブデモ</a></div>
+          </li>
+        </ul>
+
+        <h3 class="related-subhead">開発中の関連プロジェクト</h3>
+        <ul class="related-grid">
+          <li class="panel related-card"><h4>ja-input-mask</h4><p>郵便番号、電話番号、日付などを入力欄で整形します。</p></li>
+          <li class="panel related-card"><h4>ja-char-check</h4><p>Shift_JIS・CP932 などで使える文字とバイト数を調べます。</p></li>
+          <li class="panel related-card"><h4>tiny-ja-money</h4><p>日本円の金額の読み取り、整形、税額・按分の計算を行います。</p></li>
+          <li class="panel related-card"><h4>ja-zengin-utils</h4><p>全銀カナを検証し、総合振込の固定長ファイルを生成・解析します。</p></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a lang="en" href="./license.txt">MIT Licensed.</a>
+      <a href="https://dl.fusai-hanabi.com/">dl.fusai-hanabi.com</a>
+      <span lang="en">Built for Japanese IME input.</span>
+    </div>
+  </footer>
+</body>
+</html>
