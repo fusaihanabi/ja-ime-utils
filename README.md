@@ -1,6 +1,6 @@
 # ja-ime-utils
 
-[English](README.en.md) · [デモ](#ライブデモ) · [API](docs/API.md) · [関連ライブラリ](#関連ライブラリ)
+[English](README.en.md) · [ライブデモ](https://fusaihanabi.github.io/ja-ime-utils/) · [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [API](docs/API.md) · [関連ライブラリ](#関連ライブラリ)
 
 日本語 IME を使う Web フォーム向けの TypeScript ライブラリです。変換確定の Enter をアプリの送信操作から区別し、正規化、検証、マスクを合成途中の値に適用しないようにできます。
 
@@ -8,21 +8,23 @@
 
 ## インストール
 
-リポジトリで `npm pack` を実行すると、生成した `ja-ime-utils-0.1.0.tgz` をアプリにインストールできます。npm 公開後はパッケージ名でインストールできます。
+リポジトリで `npm ci` と `npm pack` を実行し、生成した `ja-ime-utils-0.1.1.tgz` をアプリにインストールできます。
 
 ```sh
-npm install ja-ime-utils
+npm install ./ja-ime-utils-0.1.1.tgz
 ```
+
+npm レジストリで公開された後は `npm install ja-ime-utils` で導入できます。
 
 ### ブラウザーから読み込む
 
-`npm run build` で生成した `dist/` を静的サーバーに置き、`<script type="module">` から `./dist/index.js` を読み込めます。npm 公開後は、公開したバージョンを指定して jsDelivr または UNPKG を利用できます。
+公開デモの ESM を `<script type="module">` から読み込めます。この URL は GitHub Pages の更新に追随します。
 
 ```js
-import { attachImeController } from 'https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.0/dist/index.js'
+import { attachImeController } from 'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
 ```
 
-UNPKG を利用する場合の URL は `https://unpkg.com/ja-ime-utils@0.1.0/dist/index.js` です。
+手元のビルドを使う場合は、`npm run build` で生成した `dist/` を静的サーバーに置き、`./dist/index.js` を読み込みます。npm で `0.1.1` が公開された後は、`https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.1/dist/index.js` または `https://unpkg.com/ja-ime-utils@0.1.1/dist/index.js` でバージョンを固定できます。
 
 ## チャットの Enter 送信
 
@@ -76,7 +78,7 @@ function dispose() {
 
 ## ライブデモ
 
-`npm run demo` でローカルデモを起動します。チャット欄や郵便番号欄で日本語 IME を使うと、変換状態、Enter の送信判定、安定値の通知をタイムラインで確認できます。[デモのソース](demo/index.html)
+チャット欄や郵便番号欄で日本語 IME を使うと、変換状態、Enter の送信判定、安定値の通知をタイムラインで確認できます。ローカルでは `npm run demo` で起動します。[公開デモ](https://fusaihanabi.github.io/ja-ime-utils/) · [デモのソース](demo/index.html)
 
 ## 関連ライブラリ
 
@@ -87,13 +89,10 @@ function dispose() {
 | `normalize-ja-input` | 全角・半角、空白、ハイフンなどの表記ゆれを正規化 | [GitHub](https://github.com/fusaihanabi/normalize-ja-input) · [ライブデモ](https://fusaihanabi.github.io/normalize-ja-input/) |
 | `ja-form-validators` | 郵便番号、電話番号、フリガナなどの入力を検証 | [GitHub](https://github.com/fusaihanabi/ja-form-validators) · [ライブデモ](https://fusaihanabi.github.io/ja-form-validators/) |
 | `tiny-ja-date` | 日本語の日付・相対日付の表示と、営業日の計算 | [GitHub](https://github.com/fusaihanabi/tiny-ja-date) · [ライブデモ](https://fusaihanabi.github.io/tiny-ja-date/) |
-
-### 開発中の関連プロジェクト
-
-- `ja-input-mask` は郵便番号、電話番号、日付などを入力欄で整形します。
-- `ja-char-check` は Shift_JIS・CP932 などで使える文字とバイト数を調べます。
-- `tiny-ja-money` は日本円の金額の読み取り、整形、税額・按分の計算を行います。
-- `ja-zengin-utils` は全銀カナを検証し、総合振込の固定長ファイルを生成・解析します。
+| `ja-input-mask` | 郵便番号、電話番号、日付などを入力欄で整形 | [GitHub](https://github.com/fusaihanabi/ja-input-mask) · [ライブデモ](https://fusaihanabi.github.io/ja-input-mask/) |
+| `ja-char-check` | Shift_JIS・CP932 などで使える文字とバイト数を確認 | [GitHub](https://github.com/fusaihanabi/ja-char-check) · [ライブデモ](https://fusaihanabi.github.io/ja-char-check/) |
+| `tiny-ja-money` | 日本円の金額の読み取り・整形と、税額・按分の計算 | [GitHub](https://github.com/fusaihanabi/tiny-ja-money) · [ライブデモ](https://fusaihanabi.github.io/tiny-ja-money/) |
+| `ja-zengin-utils` | 全銀カナを検証し、総合振込の固定長ファイルを生成・解析 | [GitHub](https://github.com/fusaihanabi/ja-zengin-utils) · [ライブデモ](https://fusaihanabi.github.io/ja-zengin-utils/) |
 
 シリーズの案内は [Fusai Hanabi OSS](https://dl.fusai-hanabi.com/) にあります。
 

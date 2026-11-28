@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0 · Unreleased
+## 0.1.1
+
+- Link the public repository and GitHub Pages demo from the READMEs and demo navigation.
+- Add GitHub and live demo links for `ja-input-mask`, `ja-char-check`, `tiny-ja-money`, and `ja-zengin-utils`.
+- Document the browser ESM entry point on GitHub Pages and update the npm archive and CDN examples for 0.1.1.
+
+## 0.1.0
 
 - Add a DOM-free IME state controller and a text-field DOM adapter.
 - Add Enter and form-submit predicates with modifier, repeat, and opt-in legacy WebKit handling.

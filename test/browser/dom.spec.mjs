@@ -10,13 +10,19 @@ test('the landing page links to the demo, docs, and published sibling libraries'
   await expect(page.getByRole('heading', { name: 'ライブデモ' })).toBeInViewport()
 
   const nav = page.getByRole('navigation', { name: 'ページ内ナビゲーション' })
+  await expect(nav.getByRole('link', { name: 'ja-ime-utils の GitHub' })).toHaveAttribute('href', 'https://github.com/fusaihanabi/ja-ime-utils')
   await nav.getByRole('link', { name: 'CDN' }).click()
   await expect(page).toHaveURL(/#cdn$/)
   await expect(page.locator('#cdn')).toContainText('npm 公開後')
+  await expect(page.locator('#cdn')).toContainText('https://fusaihanabi.github.io/ja-ime-utils/lib/index.js')
 
   await nav.getByRole('link', { name: '関連ライブラリ' }).click()
   await expect(page.locator('#related li')).toHaveCount(7)
-  for (const name of ['normalize-ja-input', 'ja-form-validators', 'tiny-ja-date']) {
+  const siblings = [
+    'normalize-ja-input', 'ja-form-validators', 'tiny-ja-date', 'ja-input-mask',
+    'ja-char-check', 'tiny-ja-money', 'ja-zengin-utils',
+  ]
+  for (const name of siblings) {
     await expect(page.getByRole('link', { name: `${name} の GitHub` })).toHaveAttribute('href', `https://github.com/fusaihanabi/${name}`)
     await expect(page.getByRole('link', { name: `${name} のライブデモ` })).toHaveAttribute('href', `https://fusaihanabi.github.io/${name}/`)
   }

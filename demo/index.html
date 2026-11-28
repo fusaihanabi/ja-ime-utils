@@ -18,6 +18,7 @@
         <li><a href="#api">API</a></li>
         <li><a href="#cdn">CDN</a></li>
         <li><a href="#related">関連ライブラリ</a></li>
+        <li><a href="https://github.com/fusaihanabi/ja-ime-utils" aria-label="ja-ime-utils の GitHub">GitHub</a></li>
       </ul>
     </div>
   </nav>
@@ -117,11 +118,11 @@ attachImeController(field, {
       <div class="container docs-grid">
         <div class="section-head">
           <h2 id="install-heading">導入</h2>
-          <p>公開前はリポジトリで <code>npm pack</code> を実行し、生成した tarball をアプリにインストールできます。</p>
+          <p>GitHub から取得したリポジトリで <code>npm ci</code> と <code>npm pack</code> を実行し、生成した tarball をアプリにインストールできます。</p>
         </div>
         <div class="code-stack">
           <h3>ローカルの tarball から</h3>
-          <pre class="code-block" tabindex="0" aria-label="tarball をインストールするコマンド"><code>npm install ./ja-ime-utils-0.1.0.tgz</code></pre>
+          <pre class="code-block" tabindex="0" aria-label="tarball をインストールするコマンド"><code>npm install ./ja-ime-utils-0.1.1.tgz</code></pre>
           <h3>npm 公開後</h3>
           <pre class="code-block" tabindex="0" aria-label="npm 公開後のインストールコマンド"><code>npm install ja-ime-utils</code></pre>
         </div>
@@ -150,17 +151,19 @@ attachImeController(field, {
       <div class="container docs-grid">
         <div class="section-head">
           <h2 id="cdn-heading">CDN</h2>
-          <p>npm 公開後はバージョンを指定し、<code>&lt;script type="module"&gt;</code> から CDN の ESM を読み込めます。</p>
-          <p>公開前は <code>npm run build</code> で生成した <code>dist/</code> を静的サーバーに配置し、<code>./dist/index.js</code> を読み込めます。</p>
+          <p>GitHub Pages の ESM を <code>&lt;script type="module"&gt;</code> から読み込めます。この URL はデモの更新に追随します。</p>
+          <p>バージョンを固定する場合は、npm 公開後に jsDelivr または UNPKG を利用できます。</p>
         </div>
         <div class="code-stack">
-          <h3>jsDelivr</h3>
-          <pre class="code-block" tabindex="0" aria-label="npm 公開後の jsDelivr の使用例"><code>&lt;script type="module"&gt;
+          <h3>GitHub Pages</h3>
+          <pre class="code-block" tabindex="0" aria-label="GitHub Pages の ESM の使用例"><code>&lt;script type="module"&gt;
   import { attachImeController } from
-    'https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.0/dist/index.js'
+    'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
 &lt;/script&gt;</code></pre>
-          <h3>UNPKG</h3>
-          <pre class="code-block" tabindex="0" aria-label="npm 公開後の UNPKG の URL"><code>https://unpkg.com/ja-ime-utils@0.1.0/dist/index.js</code></pre>
+          <h3>jsDelivr（npm 公開後）</h3>
+          <pre class="code-block" tabindex="0" aria-label="npm 公開後の jsDelivr の URL"><code>https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.1/dist/index.js</code></pre>
+          <h3>UNPKG（npm 公開後）</h3>
+          <pre class="code-block" tabindex="0" aria-label="npm 公開後の UNPKG の URL"><code>https://unpkg.com/ja-ime-utils@0.1.1/dist/index.js</code></pre>
         </div>
       </div>
     </section>
@@ -187,14 +190,26 @@ attachImeController(field, {
             <p>日付や相対日付を日本語で表示し、営業日を計算します。</p>
             <div class="related-links"><a href="https://github.com/fusaihanabi/tiny-ja-date" aria-label="tiny-ja-date の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/tiny-ja-date/" aria-label="tiny-ja-date のライブデモ">ライブデモ</a></div>
           </li>
-        </ul>
-
-        <h3 class="related-subhead">開発中の関連プロジェクト</h3>
-        <ul class="related-grid">
-          <li class="panel related-card"><h4>ja-input-mask</h4><p>郵便番号、電話番号、日付などを入力欄で整形します。</p></li>
-          <li class="panel related-card"><h4>ja-char-check</h4><p>Shift_JIS・CP932 などで使える文字とバイト数を調べます。</p></li>
-          <li class="panel related-card"><h4>tiny-ja-money</h4><p>日本円の金額の読み取り、整形、税額・按分の計算を行います。</p></li>
-          <li class="panel related-card"><h4>ja-zengin-utils</h4><p>全銀カナを検証し、総合振込の固定長ファイルを生成・解析します。</p></li>
+          <li class="panel related-card">
+            <h3>ja-input-mask</h3>
+            <p>郵便番号、電話番号、日付などを入力欄で整形します。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/ja-input-mask" aria-label="ja-input-mask の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/ja-input-mask/" aria-label="ja-input-mask のライブデモ">ライブデモ</a></div>
+          </li>
+          <li class="panel related-card">
+            <h3>ja-char-check</h3>
+            <p>Shift_JIS・CP932 などで使える文字とバイト数を調べます。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/ja-char-check" aria-label="ja-char-check の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/ja-char-check/" aria-label="ja-char-check のライブデモ">ライブデモ</a></div>
+          </li>
+          <li class="panel related-card">
+            <h3>tiny-ja-money</h3>
+            <p>日本円の金額の読み取り、整形、税額・按分の計算を行います。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/tiny-ja-money" aria-label="tiny-ja-money の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/tiny-ja-money/" aria-label="tiny-ja-money のライブデモ">ライブデモ</a></div>
+          </li>
+          <li class="panel related-card">
+            <h3>ja-zengin-utils</h3>
+            <p>全銀カナを検証し、総合振込の固定長ファイルを生成・解析します。</p>
+            <div class="related-links"><a href="https://github.com/fusaihanabi/ja-zengin-utils" aria-label="ja-zengin-utils の GitHub">GitHub</a><a href="https://fusaihanabi.github.io/ja-zengin-utils/" aria-label="ja-zengin-utils のライブデモ">ライブデモ</a></div>
+          </li>
         </ul>
       </div>
     </section>
