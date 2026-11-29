@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Report a matching final composition input after settlement without reopening composition or blocking the next Enter.
+- Recover from an unidentified IME Enter release when no other observed key could account for it, while keeping IME Enter repeats guarded.
+- Verify the npm tarball when the package check inherits npm's dry-run setting.
+
 ## 0.1.1
 
 - Link the public repository and GitHub Pages demo from the READMEs and demo navigation.

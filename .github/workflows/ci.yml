@@ -21,7 +21,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run check:package
+      - name: Verify package with an inherited npm dry-run setting
+        run: npm run check:package
+        env:
+          npm_config_dry_run: 'true'
 
   browser:
     runs-on: ubuntu-latest

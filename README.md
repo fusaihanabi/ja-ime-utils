@@ -8,10 +8,10 @@
 
 ## インストール
 
-リポジトリで `npm ci` と `npm pack` を実行し、生成した `ja-ime-utils-0.1.1.tgz` をアプリにインストールできます。
+リポジトリで `npm ci` と `npm pack` を実行し、生成した `ja-ime-utils-0.1.2.tgz` をアプリにインストールできます。
 
 ```sh
-npm install ./ja-ime-utils-0.1.1.tgz
+npm install ./ja-ime-utils-0.1.2.tgz
 ```
 
 npm レジストリで公開された後は `npm install ja-ime-utils` で導入できます。
@@ -24,7 +24,7 @@ npm レジストリで公開された後は `npm install ja-ime-utils` で導入
 import { attachImeController } from 'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
 ```
 
-手元のビルドを使う場合は、`npm run build` で生成した `dist/` を静的サーバーに置き、`./dist/index.js` を読み込みます。npm で `0.1.1` が公開された後は、`https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.1/dist/index.js` または `https://unpkg.com/ja-ime-utils@0.1.1/dist/index.js` でバージョンを固定できます。
+手元のビルドを使う場合は、`npm run build` で生成した `dist/` を静的サーバーに置き、`./dist/index.js` を読み込みます。npm で `0.1.2` が公開された後は、`https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js` または `https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js` でバージョンを固定できます。
 
 ## チャットの Enter 送信
 

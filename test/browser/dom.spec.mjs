@@ -116,6 +116,54 @@ for (const order of ['keydown first', 'compositionend first']) {
   })
 }
 
+test('a final input after the settlement timer updates the preview and leaves Enter available', async ({ page }) => {
+  const chat = page.getByRole('textbox', { name: 'メッセージ' })
+  await chat.evaluate((field) => {
+    field.dispatchEvent(new CompositionEvent('compositionstart'))
+    field.value = 'にほん'
+    field.dispatchEvent(new CompositionEvent('compositionend', { data: '日本' }))
+  })
+  await expect(page.locator('#stable-count')).toHaveText('1')
+  await expect(page.locator('#normalized')).toHaveText('にほん')
+
+  await chat.evaluate((field) => {
+    field.value = '日本'
+    for (let i = 0; i < 2; i++) {
+      field.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', isComposing: true }))
+    }
+  })
+  await expect(page.locator('#chat-state')).toHaveText('通常入力')
+  await expect(page.locator('#stable-count')).toHaveText('2')
+  await expect(page.locator('#normalized')).toHaveText('日本')
+  await expect(page.getByRole('row').filter({ hasText: 'composition settled' })).toHaveCount(1)
+  await chat.press('Enter')
+  await expect(page.locator('#submit-status')).toContainText('送信を受け付けました')
+})
+
+test('an unidentified keyup restores submission only after competing keys are released', async ({ page }) => {
+  const search = page.getByRole('searchbox')
+  await search.evaluate((field) => {
+    field.focus()
+    field.dispatchEvent(new CompositionEvent('compositionstart'))
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', code: 'ShiftLeft' }))
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true }))
+    field.value = '1000001'
+    field.dispatchEvent(new CompositionEvent('compositionend', { data: '1000001' }))
+  })
+  await expect(page.locator('#search-state')).toHaveText('通常入力')
+  await search.evaluate((field) => {
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Process' }))
+    field.form.requestSubmit()
+  })
+  await expect(page.locator('#submit-status')).toContainText('送信を止めました')
+  await search.evaluate((field) => {
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', code: 'ShiftLeft' }))
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Unidentified', code: 'Unidentified' }))
+    field.form.requestSubmit()
+  })
+  await expect(page.locator('#submit-status')).toContainText('送信を受け付けました')
+})
+
 test('a submit observed during an IME Enter is canceled without canceling the key', async ({ page }) => {
   const actual = await page.evaluate(() => {
     const input = document.querySelector('#search')

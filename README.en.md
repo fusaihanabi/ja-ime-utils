@@ -8,10 +8,10 @@ The package is an ESM with zero runtime dependencies. Import `ja-ime-utils/core`
 
 ## Install
 
-Run `npm ci` and `npm pack` in the checkout to create `ja-ime-utils-0.1.1.tgz`, then install that file in your app.
+Run `npm ci` and `npm pack` in the checkout to create `ja-ime-utils-0.1.2.tgz`, then install that file in your app.
 
 ```sh
-npm install ./ja-ime-utils-0.1.1.tgz
+npm install ./ja-ime-utils-0.1.2.tgz
 ```
 
 Once the package is available on the npm registry, install it with `npm install ja-ime-utils`.
@@ -24,7 +24,7 @@ Import the public demo's ESM from a `<script type="module">`. This URL follows t
 import { attachImeController } from 'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
 ```
 
-To use your own build, run `npm run build`, serve the generated `dist/` on a static server, and import `./dist/index.js`. Once `0.1.1` is published to npm, use `https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.1/dist/index.js` or `https://unpkg.com/ja-ime-utils@0.1.1/dist/index.js` to pin that version.
+To use your own build, run `npm run build`, serve the generated `dist/` on a static server, and import `./dist/index.js`. Once `0.1.2` is published to npm, use `https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js` or `https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js` to pin that version.
 
 ## Chat shortcut
 

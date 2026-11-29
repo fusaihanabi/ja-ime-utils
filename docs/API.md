@@ -14,6 +14,8 @@
 
 `EnterOptions.legacyKeyCode229` defaults to `false`. When enabled, `keyCode === 229` can indicate that an Enter with `isComposing: false` belongs to a composition that just ended. The event must occur before the controller flushes that end. The controller uses `code` when present to track a physical Enter press or release, including numpad Enter. The shortcut itself requires `key === 'Enter'`.
 
+After composition, a `keyup` with key `Process` or `Unidentified` and no usable `code` can release a tracked IME Enter when there are no other observed keys held down. A subsequent Enter repeat still belongs to the IME press, even with `allowRepeat: true`. A recognized release, a fresh Enter press, or a blur resolves the remaining press history.
+
 `SubmitOptions.allowRepeat` defaults to `false` and governs native or application-driven form submissions observed while an Enter repeat is held. `blockWhileSettling` defaults to `false`. An app can enable it to guard all submissions during the short settling window, including an explicit click in that window. Apply the predicate to the state of the field or fields relevant to the form action. A submit event can lack a reliably identifiable originating key. A button used by implicit submission can be the same `submitter` as an explicit click.
 
 ## `createImeController(options?)`
@@ -51,7 +53,9 @@ ime.flushComposition('日本')
 
 Duplicate starts or ends do not restart the current sequence. A `compositionupdate` without a start can establish composition with an unknown initial value. A positive `input.isComposing` can establish a fallback when no composition lifecycle is observed, and an ordinary input can clear that fallback. An unpaired `compositionend` is ignored. `blur` clears an active session if no end was observed and releases Enter state. A pending end is kept across blur. A new composition can supersede a pending one before it is reported, so the consumer cannot accidentally write the previous value into an active session.
 
-During settlement, a composition-marked input, a plain `Event('input')` without an `inputType`, or `insertText` carrying the same data as the end can belong to the end. When a clearly separate input arrives first, the previous composition end can still be reported, but the stable callback receives only the current field value. A final edit delivered in a later task after the adapter has settled can produce another stable notification. Different edits with identical observable metadata can be ambiguous.
+During settlement, a composition-marked input, a plain `Event('input')` without an `inputType`, or `insertText` carrying the same data as the end can belong to the end. When a separate edit arrives first, the composition-end callback can still report the earlier value and the stable callback receives the current value.
+
+After settlement, the controller can recognize one changed-value correction from `insertCompositionText` or `insertFromComposition`. The input must carry the same nonempty `data` as the end. If the input omits `data`, the starting value must have been empty and the full final value must equal the end data. A correction is reported through `onStableInput` with `source: 'input'`. The composition remains ended and its end and commit notifications describe the original observation. A new composition, a separate edit, or a blur clears eligibility for this correction.
 
 ## `attachImeController(field, options?)`
 

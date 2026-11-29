@@ -91,6 +91,10 @@ function isPhysicalEnter(event: EnterEvent): boolean {
   return event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter'
 }
 
+function observedPhysicalCode(event: EnterEvent): string | undefined {
+  return event.code && event.code !== 'Unidentified' ? event.code : undefined
+}
+
 function hasLegacyEnterSignal(event: EnterEvent, settling: boolean, options: EnterOptions): boolean {
   return options.legacyKeyCode229 === true && settling && event.keyCode === 229 && isPhysicalEnter(event)
 }
@@ -130,9 +134,15 @@ interface ActiveComposition {
 
 interface PendingComposition extends ObservedCompositionEnd {
   readonly stableBefore: string | undefined
+  readonly allowLateInput: boolean
 }
 
 type Input = Extract<ImeEvent, { type: 'input' }>
+
+interface ImeEnterPress {
+  readonly code: string | undefined
+  released: boolean
+}
 
 function isCompositionInput(event: Input): boolean {
   switch (event.inputType) {
@@ -152,6 +162,13 @@ function belongsToComposition(event: Input, pending: PendingComposition): boolea
   return event.inputType === 'insertText' && typeof event.data === 'string' && event.data === pending.data
 }
 
+function matchesLateCommit(event: Input, end: ObservedCompositionEnd): boolean {
+  if (!end.data || (event.inputType !== 'insertCompositionText' && event.inputType !== 'insertFromComposition')) {
+    return false
+  }
+  return event.data === end.data || (event.data == null && end.startValue === '' && event.value === end.data)
+}
+
 function describeEnd(pending: PendingComposition, value: string | undefined): ImeCompositionEnd {
   const { data, startValue } = pending
   if (startValue !== undefined && value !== undefined) {
@@ -163,19 +180,21 @@ function describeEnd(pending: PendingComposition, value: string | undefined): Im
 
 export function createImeController(options: ImeControllerOptions = {}): ImeController {
   const listeners = new Set<(state: ImeState) => void>()
+  const otherKeysDown = new Set<string>()
   let state = idleState
   let destroyed = false
   let active: ActiveComposition | undefined
   let pending: PendingComposition | undefined
-  let imeEnterDown = false
+  let imeEnterPress: ImeEnterPress | undefined
   let enterRepeat = false
   let lastStableValue: string | undefined
-  let lastCompositionValue: string | undefined
+  let lastComposition: ObservedCompositionEnd | undefined
   let revision = 0
 
   function publish(): void {
     const isComposing = active !== undefined
     const isSettling = pending !== undefined
+    const imeEnterDown = imeEnterPress?.released === false
     if (state.isComposing === isComposing && state.isSettling === isSettling &&
       state.isImeEnterDown === imeEnterDown && state.isEnterRepeat === enterRepeat) return
 
@@ -199,7 +218,9 @@ export function createImeController(options: ImeControllerOptions = {}): ImeCont
     const result = describeEnd(finished, value)
     const finishingRevision = ++revision
     pending = undefined
-    lastCompositionValue = value
+    lastComposition = {
+      value, startValue: finished.startValue, data: notifyStable && finished.allowLateInput ? finished.data : undefined,
+    }
     publish()
     if (revision !== finishingRevision) return
     options.onCompositionEnd?.(result)
@@ -216,7 +237,7 @@ export function createImeController(options: ImeControllerOptions = {}): ImeCont
     const stableBefore = pending ? pending.stableBefore : startValue ?? lastStableValue
     active = { source, startValue, stableBefore }
     pending = undefined
-    lastCompositionValue = undefined
+    lastComposition = undefined
     revision++
   }
 
@@ -230,7 +251,15 @@ export function createImeController(options: ImeControllerOptions = {}): ImeCont
       finishComposition(pending.value, false)
       if (revision !== before + 1) return
     }
-    if (!active && lastCompositionValue !== undefined && event.value === lastCompositionValue && isCompositionInput(event)) return
+    if (!active && lastComposition && event.value !== undefined) {
+      if (event.value === lastComposition.value && isCompositionInput(event)) return
+      if (matchesLateCommit(event, lastComposition)) {
+        revision++
+        lastComposition = { value: event.value, startValue: undefined, data: undefined }
+        emitStable({ source: 'input', value: event.value, inputType: event.inputType })
+        return
+      }
+    }
     if (event.isComposing) {
       startComposition('input')
       publish()
@@ -240,18 +269,56 @@ export function createImeController(options: ImeControllerOptions = {}): ImeCont
 
     const inputRevision = ++revision
     active = undefined
-    lastCompositionValue = undefined
+    lastComposition = undefined
     publish()
     if (revision === inputRevision && event.value !== undefined) {
       emitStable({ source: 'input', value: event.value, inputType: event.inputType })
     }
   }
 
+  function handleKeyDown(event: EnterEvent): void {
+    const code = observedPhysicalCode(event)
+    if (!isPhysicalEnter(event)) {
+      otherKeysDown.add(code ?? event.key)
+      return
+    }
+
+    const belongsToIme = isImeComposing(event, state) ||
+      hasLegacyEnterSignal(event, pending !== undefined, options.enter ?? {})
+    enterRepeat = event.repeat === true
+    if (belongsToIme) imeEnterPress = { code, released: false }
+    else if (enterRepeat && imeEnterPress) imeEnterPress.released = false
+    else imeEnterPress = undefined
+  }
+
+  function handleKeyUp(event: EnterEvent): void {
+    const code = observedPhysicalCode(event)
+    const pressCode = imeEnterPress?.code
+    if ((code !== undefined && code === pressCode) ||
+      (isPhysicalEnter(event) && (!code || !pressCode))) {
+      imeEnterPress = undefined
+      enterRepeat = false
+    } else if (imeEnterPress && !active && event.isComposing !== true && !code &&
+      (event.key === 'Process' || event.key === 'Unidentified') && otherKeysDown.size === 0) {
+      // Keep the press identity in case the next keydown is still an IME Enter repeat.
+      imeEnterPress.released = true
+      enterRepeat = false
+    } else {
+      otherKeysDown.delete(code ?? event.key)
+    }
+  }
+
+  function clearKeys(): void {
+    imeEnterPress = undefined
+    enterRepeat = false
+    otherKeysDown.clear()
+  }
+
   function clear(): void {
     revision++
     active = pending = undefined
-    lastStableValue = lastCompositionValue = undefined
-    imeEnterDown = enterRepeat = false
+    lastStableValue = lastComposition = undefined
+    clearKeys()
   }
 
   return {
@@ -267,27 +334,26 @@ export function createImeController(options: ImeControllerOptions = {}): ImeCont
           break
         case 'compositionend':
           if (active) {
-            pending = { startValue: active.startValue, stableBefore: active.stableBefore, value: event.value, data: event.data }
+            pending = {
+              startValue: active.startValue, stableBefore: active.stableBefore,
+              value: event.value, data: event.data, allowLateInput: true,
+            }
             active = undefined
             revision++
           }
           break
         case 'keydown':
-          if (isPhysicalEnter(event)) {
-            const belongsToIme = isImeComposing(event, state) ||
-              hasLegacyEnterSignal(event, pending !== undefined, options.enter ?? {})
-            imeEnterDown = belongsToIme || (event.repeat === true && imeEnterDown)
-            enterRepeat = event.repeat === true
-          }
+          handleKeyDown(event)
           break
         case 'keyup':
-          if (isPhysicalEnter(event)) imeEnterDown = enterRepeat = false
+          handleKeyUp(event)
           break
         case 'blur':
           if (active) revision++
           active = undefined
-          imeEnterDown = enterRepeat = false
-          lastStableValue = lastCompositionValue = undefined
+          if (pending) pending = { ...pending, allowLateInput: false }
+          clearKeys()
+          lastStableValue = lastComposition = undefined
           break
         case 'input':
           handleInput(event)

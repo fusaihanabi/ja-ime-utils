@@ -1,6 +1,6 @@
 {
   "name": "ja-ime-utils",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "TypeScript utilities for IME-safe input and Enter handling in web forms",
   "type": "module",
   "sideEffects": false,

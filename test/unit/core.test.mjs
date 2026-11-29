@@ -79,6 +79,40 @@ test('physical Enter can be tracked during composition even when key is Process'
   assert.equal(shouldSubmit({}, controller.getState()), true)
 })
 
+test('an unidentified release clears an isolated IME Enter while still guarding its repeats', () => {
+  const { controller, feed } = fixture()
+  const options = { allowRepeat: true }
+  const confirm = { ...enter, code: 'Enter' }
+  const repeat = { ...confirm, repeat: true }
+  feed({ type: 'compositionstart', value: '' }, confirm, { type: 'compositionend', value: '日', data: '日' })
+  controller.flushComposition()
+  assert.equal(shouldSubmit({}, controller.getState()), false)
+
+  feed({ type: 'keyup', key: 'Process' })
+  assert.equal(shouldSubmit({}, controller.getState()), true)
+  feed(repeat)
+  assert.equal(shouldHandleEnter(repeat, controller.getState(), options), false)
+  assert.equal(shouldSubmit({}, controller.getState(), options), false)
+
+  feed({ type: 'keyup', key: 'Unidentified', code: 'Unidentified' }, confirm, repeat)
+  assert.equal(shouldHandleEnter(repeat, controller.getState(), options), true)
+  assert.equal(shouldSubmit({}, controller.getState(), options), true)
+})
+
+test('an ambiguous or unrelated release cannot clear an IME Enter when another key may have been released', () => {
+  const { controller, feed } = fixture()
+  feed({ type: 'compositionstart', value: '' }, { type: 'keydown', key: 'Shift', code: 'ShiftLeft' },
+    { ...enter, code: 'NumpadEnter' }, { type: 'compositionend', value: '日', data: '日' })
+  controller.flushComposition()
+
+  feed({ type: 'keyup', key: 'Process' })
+  assert.equal(shouldSubmit({}, controller.getState()), false)
+  feed({ type: 'keyup', key: 'Process', code: 'ShiftLeft' }, { ...release, code: 'Enter' })
+  assert.equal(shouldSubmit({}, controller.getState()), false)
+  feed({ ...release, key: 'Process', code: 'NumpadEnter' })
+  assert.equal(shouldSubmit({}, controller.getState()), true)
+})
+
 test('native repeat guard can be disabled separately from the shortcut repeat policy', () => {
   const { controller, feed } = fixture()
   feed({ ...enter, repeat: true })
@@ -101,6 +135,58 @@ test('folds composition input arriving after the end and ignores duplicate start
   assert.equal(controller.getState().isComposing, false)
   assert.deepEqual(end, [{ outcome: 'committed', data: '日本', startValue: '旧', value: '旧日本' }])
   assert.deepEqual(stable.map(({ value }) => value), ['旧日本'])
+})
+
+test('a matching final input after flush updates the stable value without reopening composition', () => {
+  for (const [startValue, data, inputType] of [
+    ['旧', '日本', 'insertFromComposition'],
+    ['', null, 'insertCompositionText'],
+  ]) {
+    const { controller, feed, end, commits, stable } = fixture()
+    const value = startValue + '日本'
+    const tail = { type: 'input', value, inputType, data, isComposing: true }
+    feed({ type: 'compositionstart', value: startValue },
+      { type: 'compositionend', value: startValue + 'にほん', data: '日本' })
+    controller.flushComposition()
+    feed(tail, tail, enter)
+
+    assert.equal(controller.getState().isComposing, false)
+    assert.equal(shouldHandleEnter(enter, controller.getState()), true)
+    assert.equal(end.length, 1)
+    assert.equal(commits.length, 1)
+    assert.deepEqual(stable, [
+      { source: 'composition', value: startValue + 'にほん', composition: end[0] },
+      { source: 'input', value, inputType },
+    ])
+  }
+})
+
+test('an unrelated edit, new composition, or blur ends eligibility for a late correction', () => {
+  for (const intervening of [
+    { type: 'input', value: '貼付', inputType: 'insertFromPaste' },
+    { type: 'compositionstart', value: 'にほん' },
+    { type: 'blur' },
+  ]) {
+    const { controller, feed, stable } = fixture()
+    feed({ type: 'compositionstart', value: '' }, { type: 'compositionend', value: 'にほん', data: '日本' })
+    if (intervening.type === 'blur') feed(intervening)
+    controller.flushComposition()
+    if (intervening.type !== 'blur') feed(intervening)
+    feed({ type: 'input', value: '日本', inputType: 'insertCompositionText', data: '日本', isComposing: true })
+
+    assert.equal(controller.getState().isComposing, true)
+    assert.deepEqual(stable.map(({ value }) => value), intervening.type === 'input' ? ['にほん', '貼付'] : ['にほん'])
+  }
+})
+
+test('missing data in a late composing input requires an empty starting value', () => {
+  const { controller, feed, stable } = fixture()
+  feed({ type: 'compositionstart', value: '旧' }, { type: 'compositionend', value: '旧にほん', data: '日本' })
+  controller.flushComposition()
+  feed({ type: 'input', value: '旧日本', inputType: 'insertCompositionText', isComposing: true })
+
+  assert.equal(controller.getState().isComposing, true)
+  assert.deepEqual(stable.map(({ value }) => value), ['旧にほん'])
 })
 
 test('ordinary edit after composition is processed with its own current value', () => {

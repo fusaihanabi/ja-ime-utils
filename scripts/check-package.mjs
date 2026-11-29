@@ -15,7 +15,10 @@ function run(file, args, cwd) {
 }
 
 try {
-  const [packed] = JSON.parse(run(process.execPath, [npm, 'pack', '--json', '--pack-destination', temp], project))
+  // An outer publish dry run can pass its setting to lifecycle scripts. The checks need real files in temp.
+  const [packed] = JSON.parse(run(process.execPath, [
+    npm, 'pack', '--dry-run=false', '--json', '--pack-destination', temp,
+  ], project))
   const files = new Set(packed.files.map(({ path }) => path))
   for (const entry of ['index', 'core', 'dom']) {
     assert.ok(files.has(`dist/${entry}.js`))
@@ -27,7 +30,10 @@ try {
   for (const file of files) assert.doesNotMatch(file, /^(src|test|test-results|demo|node_modules|\.pages|\.github)\//)
 
   writeFileSync(join(temp, 'package.json'), JSON.stringify({ name: 'ime-pack-check', private: true, type: 'module' }))
-  run(process.execPath, [npm, 'install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', './' + packed.filename], temp)
+  run(process.execPath, [
+    npm, 'install', '--dry-run=false', '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
+    '--package-lock=false', `./${packed.filename}`,
+  ], temp)
   const packageJson = JSON.parse(readFileSync(join(temp, 'node_modules', 'ja-ime-utils', 'package.json'), 'utf8'))
   assert.deepEqual(packageJson.dependencies ?? {}, {})
   assert.equal(packageJson.sideEffects, false)
