@@ -5,16 +5,19 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => document.readyState === 'complete')
 })
 
-test('the landing page links to the demo, docs, and published sibling libraries', async ({ page }) => {
+test('the landing page shows npm and CDN instructions and links to the demo, docs, and sibling libraries', async ({ page }) => {
   await page.getByRole('link', { name: 'デモを試す' }).click()
   await expect(page.getByRole('heading', { name: 'ライブデモ' })).toBeInViewport()
 
   const nav = page.getByRole('navigation', { name: 'ページ内ナビゲーション' })
   await expect(nav.getByRole('link', { name: 'ja-ime-utils の GitHub' })).toHaveAttribute('href', 'https://github.com/fusaihanabi/ja-ime-utils')
+  await nav.getByRole('link', { name: '導入', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'npm パッケージ' })).toHaveAttribute('href', 'https://www.npmjs.com/package/ja-ime-utils')
+  await expect(page.getByLabel('npm からインストールするコマンド')).toHaveText('npm install ja-ime-utils')
   await nav.getByRole('link', { name: 'CDN' }).click()
   await expect(page).toHaveURL(/#cdn$/)
-  await expect(page.locator('#cdn')).toContainText('npm 公開後')
-  await expect(page.locator('#cdn')).toContainText('https://fusaihanabi.github.io/ja-ime-utils/lib/index.js')
+  await expect(page.getByLabel('UNPKG の ESM の使用例')).toContainText('https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js')
+  await expect(page.getByLabel('jsDelivr の URL')).toHaveText('https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js')
 
   await nav.getByRole('link', { name: '関連ライブラリ' }).click()
   await expect(page.locator('#related li')).toHaveCount(7)

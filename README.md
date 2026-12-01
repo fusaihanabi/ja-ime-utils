@@ -1,6 +1,6 @@
 # ja-ime-utils
 
-[English](README.en.md) · [ライブデモ](https://fusaihanabi.github.io/ja-ime-utils/) · [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [API](docs/API.md) · [関連ライブラリ](#関連ライブラリ)
+[English](README.en.md) · [ライブデモ](https://fusaihanabi.github.io/ja-ime-utils/) · [npm](https://www.npmjs.com/package/ja-ime-utils) · [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [API](docs/API.md) · [関連ライブラリ](#関連ライブラリ)
 
 日本語 IME を使う Web フォーム向けの TypeScript ライブラリです。変換確定の Enter をアプリの送信操作から区別し、正規化、検証、マスクを合成途中の値に適用しないようにできます。
 
@@ -8,23 +8,27 @@
 
 ## インストール
 
-リポジトリで `npm ci` と `npm pack` を実行し、生成した `ja-ime-utils-0.1.2.tgz` をアプリにインストールできます。
+```sh
+npm install ja-ime-utils
+```
+
+手元のソースから試す場合は、リポジトリで `npm ci` と `npm pack` を実行し、生成した tarball をアプリにインストールできます。
 
 ```sh
 npm install ./ja-ime-utils-0.1.2.tgz
 ```
 
-npm レジストリで公開された後は `npm install ja-ime-utils` で導入できます。
-
 ### ブラウザーから読み込む
 
-公開デモの ESM を `<script type="module">` から読み込めます。この URL は GitHub Pages の更新に追随します。
+UNPKG でバージョンを固定した ESM を `<script type="module">` から読み込めます。
 
 ```js
-import { attachImeController } from 'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
+import { attachImeController } from 'https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js'
 ```
 
-手元のビルドを使う場合は、`npm run build` で生成した `dist/` を静的サーバーに置き、`./dist/index.js` を読み込みます。npm で `0.1.2` が公開された後は、`https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js` または `https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js` でバージョンを固定できます。
+同じバージョンは jsDelivr からも読み込めます。[jsDelivr の ESM](https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js)
+
+手元のビルドを使う場合は、`npm run build` で生成した `dist/` を静的サーバーに置き、`./dist/index.js` を読み込みます。
 
 ## チャットの Enter 送信
 

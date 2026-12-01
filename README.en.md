@@ -1,6 +1,6 @@
 # ja-ime-utils
 
-[日本語](README.md) · [Live demo](https://fusaihanabi.github.io/ja-ime-utils/) · [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [API](docs/API.md) · [Related libraries](#related-libraries)
+[日本語](README.md) · [Live demo](https://fusaihanabi.github.io/ja-ime-utils/) · [npm](https://www.npmjs.com/package/ja-ime-utils) · [GitHub](https://github.com/fusaihanabi/ja-ime-utils) · [API](docs/API.md) · [Related libraries](#related-libraries)
 
 TypeScript utilities for web forms used with Japanese IMEs. Distinguish composition-confirming Enter from an application shortcut, and run validation, normalization, or masking once the field value is stable.
 
@@ -8,23 +8,27 @@ The package is an ESM with zero runtime dependencies. Import `ja-ime-utils/core`
 
 ## Install
 
-Run `npm ci` and `npm pack` in the checkout to create `ja-ime-utils-0.1.2.tgz`, then install that file in your app.
+```sh
+npm install ja-ime-utils
+```
+
+To try a local checkout, run `npm ci` and `npm pack` in the repository, then install the generated tarball in your app.
 
 ```sh
 npm install ./ja-ime-utils-0.1.2.tgz
 ```
 
-Once the package is available on the npm registry, install it with `npm install ja-ime-utils`.
-
 ### Browser ESM
 
-Import the public demo's ESM from a `<script type="module">`. This URL follows the current GitHub Pages deployment.
+Import a pinned release from UNPKG in a `<script type="module">`.
 
 ```js
-import { attachImeController } from 'https://fusaihanabi.github.io/ja-ime-utils/lib/index.js'
+import { attachImeController } from 'https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js'
 ```
 
-To use your own build, run `npm run build`, serve the generated `dist/` on a static server, and import `./dist/index.js`. Once `0.1.2` is published to npm, use `https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js` or `https://unpkg.com/ja-ime-utils@0.1.2/dist/index.js` to pin that version.
+The same release is available on jsDelivr. [jsDelivr ESM](https://cdn.jsdelivr.net/npm/ja-ime-utils@0.1.2/dist/index.js)
+
+To use your own build, run `npm run build`, serve the generated `dist/` on a static server, and import `./dist/index.js`.
 
 ## Chat shortcut
 
